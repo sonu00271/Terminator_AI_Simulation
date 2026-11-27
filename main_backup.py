@@ -1,0 +1,131 @@
+
+# =====================================
+# TERMINATOR AI SIMULATION
+# Stage 1: Creating the environment
+# =====================================
+
+# Create a map with 20 rows and 20 columns
+grid_size = 20
+
+# Fill the map with empty spaces
+grid = []
+
+for row in range(grid_size):
+    grid.append(["." for column in range(grid_size)])
+
+# Create walls around the map
+for i in range(grid_size):
+    grid[0][i] = "#"
+    grid[19][i] = "#"
+    grid[i][0] = "#"
+    grid[i][19] = "#"
+
+# Add obstacles inside the map
+obstacles = [
+    (5, 5), (5, 6), (5, 7),
+    (6, 5), (7, 5),
+    (10, 10), (10, 11), (10, 12),
+    (11, 10), (12, 10),
+    (14, 4), (14, 5), (14, 6)
+]
+
+for row, column in obstacles:
+    grid[row][column] = "#"
+
+# Place the three characters
+grid[2][2] = "J"       # John Connor
+grid[2][3] = "G"       # T-800 Guardian
+grid[17][17] = "E"     # T-1000 Enemy
+
+
+# =====================================
+# STAGE 2: FOUR-DIRECTION MOVEMENT
+# =====================================
+
+# Store John's starting position
+john_row = 2
+john_column = 2
+
+print("\nJOHN CONNOR MOVEMENT")
+print("Starting position:", john_row, john_column)
+
+# Ask the user which direction John should move
+print("\nChoose a direction:")
+print("W = Up")
+print("S = Down")
+print("A = Left")
+print("D = Right")
+
+direction = input("Enter your choice: ").lower()
+
+# Work out John's new position
+new_row = john_row
+new_column = john_column
+
+if direction == "w":
+    new_row -= 1
+
+elif direction == "s":
+    new_row += 1
+
+elif direction == "a":
+    new_column -= 1
+
+elif direction == "d":
+    new_column += 1
+
+else:
+    print("Invalid direction!")
+
+# Check whether the movement is valid
+if direction in ["w", "s", "a", "d"]:
+
+    # Check that John stays inside the boundary walls
+    if 0 < new_row < grid_size - 1 and 0 < new_column < grid_size - 1:
+
+        # Check that the destination is empty
+        if grid[new_row][new_column] == ".":
+
+            # Remove John from his old position
+            grid[john_row][john_column] = "."
+
+            # Move John to the new position
+            grid[new_row][new_column] = "J"
+
+            # Update John's coordinates
+            john_row = new_row
+            john_column = new_column
+
+            print("John successfully moved!")
+
+        else:
+            print("Movement blocked! There is an obstacle or another character.")
+
+    else:
+        print("John cannot move outside the map.")
+
+print("John's final position:", john_row, john_column)
+
+
+# =====================================
+# DISPLAY THE UPDATED SIMULATION MAP
+# =====================================
+
+print("\nUPDATED SIMULATION MAP")
+
+for row in grid:
+    print(" ".join(row))
+
+
+# =====================================
+# MAP INFORMATION
+# =====================================
+
+print("\nMAP INFORMATION")
+print("Grid size:", grid_size, "x", grid_size)
+print("Total cells:", grid_size * grid_size)
+print("John Connor: J")
+print("T-800 Guardian: G")
+print("T-1000 Enemy: E")
+print("Obstacles: #")
+print("Empty spaces: .")
