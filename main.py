@@ -1,53 +1,132 @@
 
 # =====================================
 # TERMINATOR AI SIMULATION
-# STAGE 6: HEALTH AND DAMAGE SYSTEM
+# STAGE 8: OBJECT-ORIENTED PROGRAMMING
 # =====================================
 
-# Create a 20 x 20 grid
-grid_size = 20
-grid = []
 
-for row in range(grid_size):
-    grid.append(["." for column in range(grid_size)])
+# =====================================
+# JOHN CONNOR CLASS
+# =====================================
 
-# Create boundary walls
-for i in range(grid_size):
-    grid[0][i] = "#"
-    grid[19][i] = "#"
-    grid[i][0] = "#"
-    grid[i][19] = "#"
+class JohnConnor:
 
-# Add internal obstacles
-obstacles = [
-    (5, 5), (5, 6), (5, 7),
-    (6, 5), (7, 5),
-    (10, 10), (10, 11), (10, 12),
-    (11, 10), (12, 10),
-    (14, 4), (14, 5), (14, 6)
-]
+    def __init__(self, row, column, health):
+        self.row = row
+        self.column = column
+        self.health = health
 
-for row, column in obstacles:
-    grid[row][column] = "#"
+    def move(self, grid, direction, grid_size):
 
-# Starting positions
-john_row = 2
-john_column = 2
+        new_row = self.row
+        new_column = self.column
 
-guardian_row = 2
-guardian_column = 3
+        if direction == "w":
+            new_row -= 1
+        elif direction == "s":
+            new_row += 1
+        elif direction == "a":
+            new_column -= 1
+        elif direction == "d":
+            new_column += 1
+        else:
+            print("Invalid direction! John stays in place.")
+            return
 
-enemy_row = 17
-enemy_column = 17
+        if (0 < new_row < grid_size - 1
+                and 0 < new_column < grid_size - 1):
 
-# John's health settings
-john_health = 100
-damage_amount = 20
+            if grid[new_row][new_column] == ".":
 
-# Place characters on the map
-grid[john_row][john_column] = "J"
-grid[guardian_row][guardian_column] = "G"
-grid[enemy_row][enemy_column] = "E"
+                grid[self.row][self.column] = "."
+
+                self.row = new_row
+                self.column = new_column
+
+                grid[self.row][self.column] = "J"
+
+                print("John successfully moved!")
+
+            else:
+                print("Movement blocked! John stays in place.")
+
+        else:
+            print("Boundary reached! John stays in place.")
+
+    def take_damage(self, damage_amount):
+        self.health -= damage_amount
+
+
+# =====================================
+# T-800 GUARDIAN CLASS
+# =====================================
+
+class T800Guardian:
+
+    def __init__(self, row, column):
+        self.row = row
+        self.column = column
+
+    def move(self, grid, target_row, target_column, grid_size):
+
+        new_row, new_column = move_towards(
+            grid,
+            self.row,
+            self.column,
+            target_row,
+            target_column,
+            grid_size
+        )
+
+        if (new_row, new_column) != (self.row, self.column):
+
+            grid[self.row][self.column] = "."
+
+            self.row = new_row
+            self.column = new_column
+
+            grid[self.row][self.column] = "G"
+
+            print("T-800 moved closer to John!")
+
+        else:
+            print("T-800 could not move closer.")
+
+
+# =====================================
+# T-1000 ENEMY CLASS
+# =====================================
+
+class T1000Enemy:
+
+    def __init__(self, row, column):
+        self.row = row
+        self.column = column
+
+    def move(self, grid, target_row, target_column, grid_size):
+
+        new_row, new_column = move_towards(
+            grid,
+            self.row,
+            self.column,
+            target_row,
+            target_column,
+            grid_size
+        )
+
+        if (new_row, new_column) != (self.row, self.column):
+
+            grid[self.row][self.column] = "."
+
+            self.row = new_row
+            self.column = new_column
+
+            grid[self.row][self.column] = "E"
+
+            print("T-1000 moved closer to John!")
+
+        else:
+            print("T-1000 could not move closer.")
 
 
 # =====================================
@@ -55,7 +134,7 @@ grid[enemy_row][enemy_column] = "E"
 # =====================================
 
 def move_towards(grid, start_row, start_column,
-                 target_row, target_column):
+                 target_row, target_column, grid_size):
 
     current_distance = (
         abs(start_row - target_row)
@@ -67,10 +146,10 @@ def move_towards(grid, start_row, start_column,
     best_column = start_column
 
     possible_moves = [
-        (-1, 0),  # Up
-        (1, 0),   # Down
-        (0, -1),  # Left
-        (0, 1)    # Right
+        (-1, 0),
+        (1, 0),
+        (0, -1),
+        (0, 1)
     ]
 
     for row_change, column_change in possible_moves:
@@ -97,6 +176,60 @@ def move_towards(grid, start_row, start_column,
 
 
 # =====================================
+# CREATE THE GRID
+# =====================================
+
+grid_size = 20
+grid = []
+
+for row in range(grid_size):
+    grid.append(["." for column in range(grid_size)])
+
+
+# Create boundary walls
+
+for i in range(grid_size):
+    grid[0][i] = "#"
+    grid[19][i] = "#"
+    grid[i][0] = "#"
+    grid[i][19] = "#"
+
+
+# Add internal obstacles
+
+obstacles = [
+    (5, 5), (5, 6), (5, 7),
+    (6, 5), (7, 5),
+    (10, 10), (10, 11), (10, 12),
+    (11, 10), (12, 10),
+    (14, 4), (14, 5), (14, 6)
+]
+
+for row, column in obstacles:
+    grid[row][column] = "#"
+
+
+# =====================================
+# CREATE CHARACTER OBJECTS
+# =====================================
+
+john = JohnConnor(2, 2, 100)
+
+guardian = T800Guardian(2, 3)
+
+enemy = T1000Enemy(17, 17)
+
+damage_amount = 20
+
+
+# Place characters on the map
+
+grid[john.row][john.column] = "J"
+grid[guardian.row][guardian.column] = "G"
+grid[enemy.row][enemy.column] = "E"
+
+
+# =====================================
 # RUN 10 SIMULATION TURNS
 # =====================================
 
@@ -117,7 +250,7 @@ for turn in range(1, 11):
     # ---------------------------------
 
     print("\nJOHN CONNOR MOVEMENT")
-    print("Current position:", john_row, john_column)
+    print("Current position:", john.row, john.column)
 
     print("\nChoose a direction:")
     print("W = Up")
@@ -127,44 +260,9 @@ for turn in range(1, 11):
 
     direction = input("Enter your choice: ").lower()
 
-    new_john_row = john_row
-    new_john_column = john_column
+    john.move(grid, direction, grid_size)
 
-    if direction == "w":
-        new_john_row -= 1
-    elif direction == "s":
-        new_john_row += 1
-    elif direction == "a":
-        new_john_column -= 1
-    elif direction == "d":
-        new_john_column += 1
-    else:
-        print("Invalid direction! John stays in place.")
-
-    # Check John's movement
-    if direction in ["w", "s", "a", "d"]:
-
-        if (0 < new_john_row < grid_size - 1
-                and 0 < new_john_column < grid_size - 1):
-
-            if grid[new_john_row][new_john_column] == ".":
-
-                grid[john_row][john_column] = "."
-
-                john_row = new_john_row
-                john_column = new_john_column
-
-                grid[john_row][john_column] = "J"
-
-                print("John successfully moved!")
-
-            else:
-                print("Movement blocked! John stays in place.")
-
-        else:
-            print("Boundary reached! John stays in place.")
-
-    print("John's position:", john_row, john_column)
+    print("John's position:", john.row, john.column)
 
     # ---------------------------------
     # T-800 GUARDIAN MOVEMENT
@@ -172,30 +270,14 @@ for turn in range(1, 11):
 
     print("\nT-800 GUARDIAN MOVEMENT")
 
-    new_guardian_row, new_guardian_column = move_towards(
+    guardian.move(
         grid,
-        guardian_row,
-        guardian_column,
-        john_row,
-        john_column
+        john.row,
+        john.column,
+        grid_size
     )
 
-    if (new_guardian_row, new_guardian_column) != (
-            guardian_row, guardian_column):
-
-        grid[guardian_row][guardian_column] = "."
-
-        guardian_row = new_guardian_row
-        guardian_column = new_guardian_column
-
-        grid[guardian_row][guardian_column] = "G"
-
-        print("T-800 moved closer to John!")
-
-    else:
-        print("T-800 could not move closer.")
-
-    print("T-800 position:", guardian_row, guardian_column)
+    print("T-800 position:", guardian.row, guardian.column)
 
     # ---------------------------------
     # T-1000 ENEMY MOVEMENT
@@ -203,51 +285,36 @@ for turn in range(1, 11):
 
     print("\nT-1000 ENEMY MOVEMENT")
 
-    new_enemy_row, new_enemy_column = move_towards(
+    enemy.move(
         grid,
-        enemy_row,
-        enemy_column,
-        john_row,
-        john_column
+        john.row,
+        john.column,
+        grid_size
     )
 
-    if (new_enemy_row, new_enemy_column) != (
-            enemy_row, enemy_column):
-
-        grid[enemy_row][enemy_column] = "."
-
-        enemy_row = new_enemy_row
-        enemy_column = new_enemy_column
-
-        grid[enemy_row][enemy_column] = "E"
-
-        print("T-1000 moved closer to John!")
-
-    else:
-        print("T-1000 could not move closer.")
-
-    print("T-1000 position:", enemy_row, enemy_column)
+    print("T-1000 position:", enemy.row, enemy.column)
 
     # ---------------------------------
     # T-1000 DAMAGE SYSTEM
     # ---------------------------------
 
     distance_to_john = (
-        abs(enemy_row - john_row)
-        + abs(enemy_column - john_column)
+        abs(enemy.row - john.row)
+        + abs(enemy.column - john.column)
     )
 
     if distance_to_john == 1:
 
-        john_health -= damage_amount
+        john.take_damage(damage_amount)
 
         print("\nWARNING! T-1000 HAS ATTACKED JOHN!")
         print("John has lost", damage_amount, "health points.")
 
-    print("John's remaining health:", john_health)
+    print("John's remaining health:", john.health)
 
     # Check if John has been defeated
-    if john_health <= 0:
+
+    if john.health <= 0:
 
         print("\nJOHN CONNOR HAS BEEN DEFEATED!")
         print("GAME OVER!")
@@ -273,7 +340,7 @@ for turn in range(1, 11):
 
 print("\nSIMULATION FINISHED!")
 print("Total turns completed:", completed_turns)
-print("John's final health:", john_health)
-print("John's final position:", john_row, john_column)
-print("T-800 final position:", guardian_row, guardian_column)
-print("T-1000 final position:", enemy_row, enemy_column)
+print("John's final health:", john.health)
+print("John's final position:", john.row, john.column)
+print("T-800 final position:", guardian.row, guardian.column)
+print("T-1000 final position:", enemy.row, enemy.column)
