@@ -1,7 +1,7 @@
 
 # =====================================
 # TERMINATOR AI SIMULATION
-# STAGE 8: OBJECT-ORIENTED PROGRAMMING
+# STAGE 9: IMPROVED AI BEHAVIOUR
 # =====================================
 
 
@@ -69,7 +69,18 @@ class T800Guardian:
 
     def move(self, grid, target_row, target_column, grid_size):
 
-        new_row, new_column = move_towards(
+        distance = (
+            abs(self.row - target_row)
+            + abs(self.column - target_column)
+        )
+
+        # Guardian stays close to John
+        if distance <= 2:
+            print("T-800 is protecting John!")
+            return
+
+        # Move towards John if too far away
+        new_position = move_towards(
             grid,
             self.row,
             self.column,
@@ -78,19 +89,21 @@ class T800Guardian:
             grid_size
         )
 
-        if (new_row, new_column) != (self.row, self.column):
+        if new_position != (self.row, self.column):
 
+            # Remove old guardian position
             grid[self.row][self.column] = "."
 
-            self.row = new_row
-            self.column = new_column
+            # Update guardian position
+            self.row, self.column = new_position
 
+            # Mark new guardian position
             grid[self.row][self.column] = "G"
 
-            print("T-800 moved closer to John!")
+            print("T-800 moved closer to protect John!")
 
         else:
-            print("T-800 could not move closer.")
+            print("T-800 could not reach John!")
 
 
 # =====================================
@@ -105,7 +118,7 @@ class T1000Enemy:
 
     def move(self, grid, target_row, target_column, grid_size):
 
-        new_row, new_column = move_towards(
+        new_position = move_towards(
             grid,
             self.row,
             self.column,
@@ -114,13 +127,15 @@ class T1000Enemy:
             grid_size
         )
 
-        if (new_row, new_column) != (self.row, self.column):
+        if new_position != (self.row, self.column):
 
+            # Remove old enemy position
             grid[self.row][self.column] = "."
 
-            self.row = new_row
-            self.column = new_column
+            # Update enemy position
+            self.row, self.column = new_position
 
+            # Mark new enemy position
             grid[self.row][self.column] = "E"
 
             print("T-1000 moved closer to John!")
@@ -142,6 +157,7 @@ def move_towards(grid, start_row, start_column,
     )
 
     best_distance = current_distance
+
     best_row = start_row
     best_column = start_column
 
@@ -160,6 +176,7 @@ def move_towards(grid, start_row, start_column,
         if (0 < new_row < grid_size - 1
                 and 0 < new_column < grid_size - 1):
 
+            # Only move into empty cells
             if grid[new_row][new_column] == ".":
 
                 new_distance = (
@@ -168,6 +185,7 @@ def move_towards(grid, start_row, start_column,
                 )
 
                 if new_distance < best_distance:
+
                     best_distance = new_distance
                     best_row = new_row
                     best_column = new_column
@@ -222,7 +240,7 @@ enemy = T1000Enemy(17, 17)
 damage_amount = 20
 
 
-# Place characters on the map
+# Place characters on the grid
 
 grid[john.row][john.column] = "J"
 grid[guardian.row][guardian.column] = "G"
@@ -245,9 +263,7 @@ for turn in range(1, 11):
     print("TURN", turn)
     print("========================")
 
-    # ---------------------------------
     # JOHN CONNOR MOVEMENT
-    # ---------------------------------
 
     print("\nJOHN CONNOR MOVEMENT")
     print("Current position:", john.row, john.column)
@@ -264,9 +280,8 @@ for turn in range(1, 11):
 
     print("John's position:", john.row, john.column)
 
-    # ---------------------------------
+
     # T-800 GUARDIAN MOVEMENT
-    # ---------------------------------
 
     print("\nT-800 GUARDIAN MOVEMENT")
 
@@ -279,9 +294,8 @@ for turn in range(1, 11):
 
     print("T-800 position:", guardian.row, guardian.column)
 
-    # ---------------------------------
+
     # T-1000 ENEMY MOVEMENT
-    # ---------------------------------
 
     print("\nT-1000 ENEMY MOVEMENT")
 
@@ -294,9 +308,8 @@ for turn in range(1, 11):
 
     print("T-1000 position:", enemy.row, enemy.column)
 
-    # ---------------------------------
+
     # T-1000 DAMAGE SYSTEM
-    # ---------------------------------
 
     distance_to_john = (
         abs(enemy.row - john.row)
@@ -312,7 +325,8 @@ for turn in range(1, 11):
 
     print("John's remaining health:", john.health)
 
-    # Check if John has been defeated
+
+    # CHECK IF JOHN HAS BEEN DEFEATED
 
     if john.health <= 0:
 
@@ -324,9 +338,8 @@ for turn in range(1, 11):
 
     completed_turns = turn
 
-    # ---------------------------------
+
     # DISPLAY UPDATED MAP
-    # ---------------------------------
 
     print("\nSIMULATION MAP AFTER TURN", turn)
 
@@ -339,8 +352,13 @@ for turn in range(1, 11):
 # =====================================
 
 print("\nSIMULATION FINISHED!")
+
 print("Total turns completed:", completed_turns)
+
 print("John's final health:", john.health)
+
 print("John's final position:", john.row, john.column)
+
 print("T-800 final position:", guardian.row, guardian.column)
+
 print("T-1000 final position:", enemy.row, enemy.column)
