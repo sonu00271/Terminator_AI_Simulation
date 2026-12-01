@@ -1,7 +1,7 @@
 
 # =====================================
 # TERMINATOR AI SIMULATION
-# STAGE 9: IMPROVED AI BEHAVIOUR
+# STAGE 10: BFS PATHFINDING
 # =====================================
 
 
@@ -91,13 +91,10 @@ class T800Guardian:
 
         if new_position != (self.row, self.column):
 
-            # Remove old guardian position
             grid[self.row][self.column] = "."
 
-            # Update guardian position
             self.row, self.column = new_position
 
-            # Mark new guardian position
             grid[self.row][self.column] = "G"
 
             print("T-800 moved closer to protect John!")
@@ -118,7 +115,8 @@ class T1000Enemy:
 
     def move(self, grid, target_row, target_column, grid_size):
 
-        new_position = move_towards(
+        # Use BFS to find the shortest path to John
+        path = find_path_bfs(
             grid,
             self.row,
             self.column,
@@ -127,25 +125,31 @@ class T1000Enemy:
             grid_size
         )
 
-        if new_position != (self.row, self.column):
+        # Check whether a path was found
+        if path is not None and len(path) > 1:
+
+            # Select the next position in the path
+            new_row, new_column = path[1]
 
             # Remove old enemy position
             grid[self.row][self.column] = "."
 
             # Update enemy position
-            self.row, self.column = new_position
+            self.row = new_row
+            self.column = new_column
 
             # Mark new enemy position
             grid[self.row][self.column] = "E"
 
-            print("T-1000 moved closer to John!")
+            print("T-1000 used BFS to find a path!")
+            print("T-1000 moved towards John!")
 
         else:
-            print("T-1000 could not move closer.")
+            print("T-1000 could not find a path to John!")
 
 
 # =====================================
-# AI MOVEMENT FUNCTION
+# AI MOVEMENT FUNCTION FOR T-800
 # =====================================
 
 def move_towards(grid, start_row, start_column,
@@ -176,7 +180,6 @@ def move_towards(grid, start_row, start_column,
         if (0 < new_row < grid_size - 1
                 and 0 < new_column < grid_size - 1):
 
-            # Only move into empty cells
             if grid[new_row][new_column] == ".":
 
                 new_distance = (
@@ -191,6 +194,68 @@ def move_towards(grid, start_row, start_column,
                     best_column = new_column
 
     return best_row, best_column
+
+
+# =====================================
+# STAGE 10: BREADTH-FIRST SEARCH (BFS)
+# =====================================
+
+def find_path_bfs(grid, start_row, start_column,
+                  target_row, target_column, grid_size):
+
+    # Create a queue containing the starting position
+    queue = [[(start_row, start_column)]]
+
+    # Remember positions already explored
+    visited = [(start_row, start_column)]
+
+    # Possible movement directions
+    directions = [
+        (-1, 0),
+        (1, 0),
+        (0, -1),
+        (0, 1)
+    ]
+
+    while queue:
+
+        # Get the next path
+        path = queue.pop(0)
+
+        # Get the current position
+        current_row, current_column = path[-1]
+
+        # Check whether the target has been reached
+        if (current_row, current_column) == (target_row, target_column):
+            return path
+
+        # Explore neighbouring positions
+        for row_change, column_change in directions:
+
+            new_row = current_row + row_change
+            new_column = current_column + column_change
+
+            # Check grid boundaries
+            if not (0 < new_row < grid_size - 1
+                    and 0 < new_column < grid_size - 1):
+                continue
+
+            # Check whether the cell is available
+            if grid[new_row][new_column] != ".":
+                if (new_row, new_column) != (target_row, target_column):
+                    continue
+
+            # Check whether position was already visited
+            if (new_row, new_column) not in visited:
+
+                visited.append((new_row, new_column))
+
+                # Create a new path
+                new_path = path + [(new_row, new_column)]
+
+                queue.append(new_path)
+
+    return None
 
 
 # =====================================
@@ -295,7 +360,7 @@ for turn in range(1, 11):
     print("T-800 position:", guardian.row, guardian.column)
 
 
-    # T-1000 ENEMY MOVEMENT
+    # T-1000 ENEMY MOVEMENT USING BFS
 
     print("\nT-1000 ENEMY MOVEMENT")
 
