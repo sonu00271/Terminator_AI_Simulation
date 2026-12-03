@@ -1,7 +1,7 @@
 
 # =====================================
 # TERMINATOR AI SIMULATION
-# STAGE 11: SMARTER T-800 GUARDIAN AI
+# STAGE 12: AUTONOMOUS JOHN CONNOR AI
 # =====================================
 
 
@@ -16,42 +16,82 @@ class JohnConnor:
         self.column = column
         self.health = health
 
-    def move(self, grid, direction, grid_size):
+    def autonomous_move(self, grid, enemy_row, enemy_column,
+                        guardian_row, guardian_column, grid_size):
 
-        new_row = self.row
-        new_column = self.column
+        # Calculate distance between John and T-1000
+        enemy_distance = (
+            abs(self.row - enemy_row)
+            + abs(self.column - enemy_column)
+        )
 
-        if direction == "w":
-            new_row -= 1
-        elif direction == "s":
-            new_row += 1
-        elif direction == "a":
-            new_column -= 1
-        elif direction == "d":
-            new_column += 1
-        else:
-            print("Invalid direction! John stays in place.")
+        # If enemy is far away, John stays in place
+        if enemy_distance > 6:
+            print("John is safe. No nearby enemy detected.")
             return
 
-        if (0 < new_row < grid_size - 1
-                and 0 < new_column < grid_size - 1):
+        print("WARNING! John detected the T-1000!")
+        print("John is trying to escape!")
 
-            if grid[new_row][new_column] == ".":
+        # Possible movement directions
+        directions = [
+            (-1, 0),
+            (1, 0),
+            (0, -1),
+            (0, 1)
+        ]
 
-                grid[self.row][self.column] = "."
+        best_position = None
+        best_score = None
 
-                self.row = new_row
-                self.column = new_column
+        # Check all four neighbouring positions
+        for row_change, column_change in directions:
 
-                grid[self.row][self.column] = "J"
+            new_row = self.row + row_change
+            new_column = self.column + column_change
 
-                print("John successfully moved!")
+            # Check boundaries and obstacles
+            if (0 < new_row < grid_size - 1
+                    and 0 < new_column < grid_size - 1
+                    and grid[new_row][new_column] == "."):
 
-            else:
-                print("Movement blocked! John stays in place.")
+                # Calculate distance from T-1000
+                distance_from_enemy = (
+                    abs(new_row - enemy_row)
+                    + abs(new_column - enemy_column)
+                )
+
+                # Calculate distance from T-800
+                distance_from_guardian = (
+                    abs(new_row - guardian_row)
+                    + abs(new_column - guardian_column)
+                )
+
+                # Prefer distance from enemy
+                # and closeness to guardian
+                score = (
+                    distance_from_enemy,
+                    -distance_from_guardian
+                )
+
+                if best_score is None or score > best_score:
+                    best_score = score
+                    best_position = (new_row, new_column)
+
+        # Move if a safer position is available
+        if (best_position is not None
+                and best_score[0] > enemy_distance):
+
+            grid[self.row][self.column] = "."
+
+            self.row, self.column = best_position
+
+            grid[self.row][self.column] = "J"
+
+            print("John autonomously moved away from the T-1000!")
 
         else:
-            print("Boundary reached! John stays in place.")
+            print("John cannot find a safer position and stays in place.")
 
     def take_damage(self, damage_amount):
         self.health -= damage_amount
@@ -64,13 +104,10 @@ class JohnConnor:
 def find_path_bfs(grid, start_row, start_column,
                   target_row, target_column, grid_size):
 
-    # Create a queue containing the starting position
     queue = [[(start_row, start_column)]]
 
-    # Remember positions already explored
     visited = [(start_row, start_column)]
 
-    # Possible movement directions
     directions = [
         (-1, 0),
         (1, 0),
@@ -80,38 +117,30 @@ def find_path_bfs(grid, start_row, start_column,
 
     while queue:
 
-        # Get the next path
         path = queue.pop(0)
 
-        # Get the current position
         current_row, current_column = path[-1]
 
-        # Check whether the target has been reached
         if (current_row, current_column) == (target_row, target_column):
             return path
 
-        # Explore neighbouring positions
         for row_change, column_change in directions:
 
             new_row = current_row + row_change
             new_column = current_column + column_change
 
-            # Check grid boundaries
             if not (0 < new_row < grid_size - 1
                     and 0 < new_column < grid_size - 1):
                 continue
 
-            # Check whether the cell is available
             if grid[new_row][new_column] != ".":
                 if (new_row, new_column) != (target_row, target_column):
                     continue
 
-            # Check whether position was already visited
             if (new_row, new_column) not in visited:
 
                 visited.append((new_row, new_column))
 
-                # Create a new path
                 new_path = path + [(new_row, new_column)]
 
                 queue.append(new_path)
@@ -121,7 +150,6 @@ def find_path_bfs(grid, start_row, start_column,
 
 # =====================================
 # T-800 GUARDIAN CLASS
-# STAGE 11: PROTECTION AND INTERCEPTION
 # =====================================
 
 class T800Guardian:
@@ -133,16 +161,12 @@ class T800Guardian:
     def move(self, grid, target_row, target_column,
              enemy_row, enemy_column, grid_size):
 
-        # Calculate distance between T-1000 and John
         enemy_distance = (
             abs(enemy_row - target_row)
             + abs(enemy_column - target_column)
         )
 
-        # STAGE 11: INTERCEPTION MODE
-        # If T-1000 is within 6 spaces of John,
-        # T-800 tries to intercept the enemy.
-
+        # INTERCEPTION MODE
         if enemy_distance <= 6:
 
             print("T-800 detected a nearby enemy!")
@@ -168,36 +192,30 @@ class T800Guardian:
 
                 new_row, new_column = path[1]
 
-                # Remove old guardian position
                 grid[self.row][self.column] = "."
 
-                # Update guardian position
                 self.row = new_row
                 self.column = new_column
 
-                # Mark new guardian position
                 grid[self.row][self.column] = "G"
 
                 print("T-800 used BFS to intercept the T-1000!")
 
+        # PROTECTION MODE
         else:
 
-            # PROTECTION MODE
             print("T-800 is in PROTECTION MODE!")
 
-            # Calculate distance between T-800 and John
             distance = (
                 abs(self.row - target_row)
                 + abs(self.column - target_column)
             )
 
-            # Stay close to John
             if distance <= 2:
                 print("T-800 is protecting John!")
 
             else:
 
-                # Find a path back towards John
                 path = find_path_bfs(
                     grid,
                     self.row,
@@ -214,14 +232,11 @@ class T800Guardian:
 
                     new_row, new_column = path[1]
 
-                    # Remove old guardian position
                     grid[self.row][self.column] = "."
 
-                    # Update guardian position
                     self.row = new_row
                     self.column = new_column
 
-                    # Mark new guardian position
                     grid[self.row][self.column] = "G"
 
                     print("T-800 moved closer to protect John!")
@@ -239,7 +254,6 @@ class T1000Enemy:
 
     def move(self, grid, target_row, target_column, grid_size):
 
-        # Use BFS to find the shortest path to John
         path = find_path_bfs(
             grid,
             self.row,
@@ -249,27 +263,21 @@ class T1000Enemy:
             grid_size
         )
 
-        # Check whether a path was found
         if path is None:
             print("T-1000 could not find a path to John!")
 
-        # If already next to John, do not move onto him
         elif len(path) == 2:
             print("T-1000 is next to John and is ready to attack!")
 
-        # Move one step along the BFS path
         elif len(path) > 2:
 
             new_row, new_column = path[1]
 
-            # Remove old enemy position
             grid[self.row][self.column] = "."
 
-            # Update enemy position
             self.row = new_row
             self.column = new_column
 
-            # Mark new enemy position
             grid[self.row][self.column] = "E"
 
             print("T-1000 used BFS to find a path!")
@@ -290,7 +298,7 @@ for row in range(grid_size):
     grid.append(["." for column in range(grid_size)])
 
 
-# Create boundary walls
+# Boundary walls
 
 for i in range(grid_size):
     grid[0][i] = "#"
@@ -299,7 +307,7 @@ for i in range(grid_size):
     grid[i][19] = "#"
 
 
-# Add internal obstacles
+# Internal obstacles
 
 obstacles = [
     (5, 5), (5, 6), (5, 7),
@@ -339,7 +347,7 @@ grid[enemy.row][enemy.column] = "E"
 
 print("\nTERMINATOR AI SIMULATION")
 print("========================")
-print("Stage 11: Smarter T-800 Guardian AI")
+print("Stage 12: Autonomous John Connor AI")
 print("The simulation will run for 10 turns.")
 
 completed_turns = 0
@@ -350,20 +358,20 @@ for turn in range(1, 11):
     print("TURN", turn)
     print("========================")
 
-    # JOHN CONNOR MOVEMENT
+    # JOHN CONNOR AUTONOMOUS MOVEMENT
 
-    print("\nJOHN CONNOR MOVEMENT")
+    print("\nJOHN CONNOR AUTONOMOUS MOVEMENT")
+
     print("Current position:", john.row, john.column)
 
-    print("\nChoose a direction:")
-    print("W = Up")
-    print("S = Down")
-    print("A = Left")
-    print("D = Right")
-
-    direction = input("Enter your choice: ").lower()
-
-    john.move(grid, direction, grid_size)
+    john.autonomous_move(
+        grid,
+        enemy.row,
+        enemy.column,
+        guardian.row,
+        guardian.column,
+        grid_size
+    )
 
     print("John's position:", john.row, john.column)
 
@@ -384,7 +392,7 @@ for turn in range(1, 11):
     print("T-800 position:", guardian.row, guardian.column)
 
 
-    # T-1000 ENEMY MOVEMENT USING BFS
+    # T-1000 ENEMY MOVEMENT
 
     print("\nT-1000 ENEMY MOVEMENT")
 
@@ -459,15 +467,12 @@ print("T-1000 final position:", enemy.row, enemy.column)
 
 print("\nTESTING BFS OBSTACLE AVOIDANCE")
 
-# Create a separate test grid
-# This prevents the simulation characters from affecting the test.
-
 test_grid = []
 
 for row in range(grid_size):
     test_grid.append(["." for column in range(grid_size)])
 
-# Add boundary walls to the test grid
+# Boundary walls
 
 for i in range(grid_size):
     test_grid[0][i] = "#"
@@ -475,12 +480,12 @@ for i in range(grid_size):
     test_grid[i][0] = "#"
     test_grid[i][19] = "#"
 
-# Add the same obstacles
+# Add obstacles
 
 for row, column in obstacles:
     test_grid[row][column] = "#"
 
-# Find a path around the obstacle at column 10
+# Find path around obstacle
 
 obstacle_test_path = find_path_bfs(
     test_grid,
