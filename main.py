@@ -107,6 +107,7 @@ class T800Guardian:
 # T-1000 ENEMY CLASS
 # =====================================
 
+
 class T1000Enemy:
 
     def __init__(self, row, column):
@@ -126,9 +127,16 @@ class T1000Enemy:
         )
 
         # Check whether a path was found
-        if path is not None and len(path) > 1:
+        if path is None:
+            print("T-1000 could not find a path to John!")
 
-            # Select the next position in the path
+        # If already next to John, do not move onto him
+        elif len(path) == 2:
+            print("T-1000 is next to John and is ready to attack!")
+
+        # Move one step along the BFS path
+        elif len(path) > 2:
+
             new_row, new_column = path[1]
 
             # Remove old enemy position
@@ -145,7 +153,8 @@ class T1000Enemy:
             print("T-1000 moved towards John!")
 
         else:
-            print("T-1000 could not find a path to John!")
+            print("T-1000 is already at John's position!")
+
 
 
 # =====================================
@@ -427,3 +436,27 @@ print("John's final position:", john.row, john.column)
 print("T-800 final position:", guardian.row, guardian.column)
 
 print("T-1000 final position:", enemy.row, enemy.column)
+
+# =====================================
+# TESTING BFS OBSTACLE AVOIDANCE
+# =====================================
+
+print("\nTESTING BFS OBSTACLE AVOIDANCE")
+
+obstacle_test_path = find_path_bfs(
+    grid,
+    9, 10,
+    13, 10,
+    grid_size
+)
+
+if obstacle_test_path is not None:
+
+    print("Obstacle avoidance test passed!")
+    print("Path found:", obstacle_test_path)
+    print("Number of steps:", len(obstacle_test_path) - 1)
+
+else:
+
+    print("No path found!")
+
