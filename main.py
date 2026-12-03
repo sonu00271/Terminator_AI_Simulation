@@ -1,7 +1,7 @@
 
 # =====================================
 # TERMINATOR AI SIMULATION
-# STAGE 12: AUTONOMOUS JOHN CONNOR AI
+# STAGE 13: IMPROVED AUTONOMOUS JOHN AI
 # =====================================
 
 
@@ -19,21 +19,23 @@ class JohnConnor:
     def autonomous_move(self, grid, enemy_row, enemy_column,
                         guardian_row, guardian_column, grid_size):
 
-        # Calculate distance between John and T-1000
         enemy_distance = (
             abs(self.row - enemy_row)
             + abs(self.column - enemy_column)
         )
 
-        # If enemy is far away, John stays in place
         if enemy_distance > 6:
             print("John is safe. No nearby enemy detected.")
             return
 
         print("WARNING! John detected the T-1000!")
-        print("John is trying to escape!")
+        print("John is searching for a safer escape route using BFS!")
 
-        # Possible movement directions
+        # Create a BFS queue
+        queue = [[(self.row, self.column)]]
+
+        visited = [(self.row, self.column)]
+
         directions = [
             (-1, 0),
             (1, 0),
@@ -41,57 +43,78 @@ class JohnConnor:
             (0, 1)
         ]
 
-        best_position = None
-        best_score = None
+        best_path = None
+        best_score = (enemy_distance, 0)
 
-        # Check all four neighbouring positions
-        for row_change, column_change in directions:
+        # Search all reachable empty positions
+        while queue:
 
-            new_row = self.row + row_change
-            new_column = self.column + column_change
+            path = queue.pop(0)
 
-            # Check boundaries and obstacles
-            if (0 < new_row < grid_size - 1
-                    and 0 < new_column < grid_size - 1
-                    and grid[new_row][new_column] == "."):
+            current_row, current_column = path[-1]
 
-                # Calculate distance from T-1000
-                distance_from_enemy = (
-                    abs(new_row - enemy_row)
-                    + abs(new_column - enemy_column)
-                )
+            # Calculate distance from T-1000
+            distance_from_enemy = (
+                abs(current_row - enemy_row)
+                + abs(current_column - enemy_column)
+            )
 
-                # Calculate distance from T-800
-                distance_from_guardian = (
-                    abs(new_row - guardian_row)
-                    + abs(new_column - guardian_column)
-                )
+            # Calculate distance from T-800
+            distance_from_guardian = (
+                abs(current_row - guardian_row)
+                + abs(current_column - guardian_column)
+            )
 
-                # Prefer distance from enemy
-                # and closeness to guardian
-                score = (
-                    distance_from_enemy,
-                    -distance_from_guardian
-                )
+            # Prefer safety from T-1000
+            # and closeness to T-800
+            score = (
+                distance_from_enemy,
+                -distance_from_guardian
+            )
 
-                if best_score is None or score > best_score:
-                    best_score = score
-                    best_position = (new_row, new_column)
+            if score > best_score:
+                best_score = score
+                best_path = path
 
-        # Move if a safer position is available
-        if (best_position is not None
-                and best_score[0] > enemy_distance):
+            # Explore neighbouring cells
+            for row_change, column_change in directions:
+
+                new_row = current_row + row_change
+                new_column = current_column + column_change
+
+                # Check grid boundaries
+                if not (0 < new_row < grid_size - 1
+                        and 0 < new_column < grid_size - 1):
+                    continue
+
+                # Avoid obstacles and occupied cells
+                if grid[new_row][new_column] != ".":
+                    continue
+
+                # Avoid revisiting positions
+                if (new_row, new_column) in visited:
+                    continue
+
+                visited.append((new_row, new_column))
+
+                new_path = path + [(new_row, new_column)]
+
+                queue.append(new_path)
+
+        # Move one step along the safest path
+        if best_path is not None and len(best_path) > 1:
 
             grid[self.row][self.column] = "."
 
-            self.row, self.column = best_position
+            self.row, self.column = best_path[1]
 
             grid[self.row][self.column] = "J"
 
-            print("John autonomously moved away from the T-1000!")
+            print("John used BFS to find a safer escape route!")
+            print("John moved away from the T-1000!")
 
         else:
-            print("John cannot find a safer position and stays in place.")
+            print("John could not find a safer escape route.")
 
     def take_damage(self, damage_amount):
         self.health -= damage_amount
@@ -292,6 +315,7 @@ class T1000Enemy:
 # =====================================
 
 grid_size = 20
+
 grid = []
 
 for row in range(grid_size):
@@ -347,7 +371,7 @@ grid[enemy.row][enemy.column] = "E"
 
 print("\nTERMINATOR AI SIMULATION")
 print("========================")
-print("Stage 12: Autonomous John Connor AI")
+print("Stage 13: Improved Autonomous John Connor AI")
 print("The simulation will run for 10 turns.")
 
 completed_turns = 0
@@ -375,7 +399,6 @@ for turn in range(1, 11):
 
     print("John's position:", john.row, john.column)
 
-
     # T-800 GUARDIAN MOVEMENT
 
     print("\nT-800 GUARDIAN MOVEMENT")
@@ -391,7 +414,6 @@ for turn in range(1, 11):
 
     print("T-800 position:", guardian.row, guardian.column)
 
-
     # T-1000 ENEMY MOVEMENT
 
     print("\nT-1000 ENEMY MOVEMENT")
@@ -404,7 +426,6 @@ for turn in range(1, 11):
     )
 
     print("T-1000 position:", enemy.row, enemy.column)
-
 
     # T-1000 DAMAGE SYSTEM
 
@@ -422,7 +443,6 @@ for turn in range(1, 11):
 
     print("John's remaining health:", john.health)
 
-
     # CHECK IF JOHN HAS BEEN DEFEATED
 
     if john.health <= 0:
@@ -434,7 +454,6 @@ for turn in range(1, 11):
         break
 
     completed_turns = turn
-
 
     # DISPLAY UPDATED MAP
 
